@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة التوظيف والاختبارات - وزارة الداخلية | FiveM vRP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        moi: {
+                            dark: '#060d1f',
+                            navy: '#0a1633',
+                            blue: '#11224d',
+                            gold: '#d4af37',
+                            goldLight: '#f3d06b',
+                            goldDark: '#aa8822',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #060d1f;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.09) 0%, transparent 42%),
+                radial-gradient(circle at 85% 85%, rgba(17, 34, 77, 0.65) 0%, transparent 52%),
+                linear-gradient(135deg, #060d1f 0%, #0a1633 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+
+        .glass-card {
+            background: rgba(10, 22, 51, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060d1f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e3a8a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+
+        .option-btn {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateX(-4px);
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.12);
+        }
+        .option-selected {
+            border-color: #d4af37 !important;
+            background: rgba(212, 175, 55, 0.2) !important;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.22);
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-moi-gold selection:text-moi-dark">
+
+    <!-- الشريط العلوي الرسمي -->
+    <header class="border-b border-moi-gold/30 bg-moi-navy/90 backdrop-blur-md sticky top-0 z-40 shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-moi-gold via-moi-goldLight to-moi-goldDark p-0.5 shadow-lg flex-shrink-0">
+                    <div class="w-full h-full bg-moi-dark rounded-full flex items-center justify-center relative">
+                        <i class="fa-solid fa-shield-halved text-moi-gold text-xl sm:text-2xl"></i>
+                        <i class="fa-solid fa-star text-moi-goldLight text-[8px] absolute top-2"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-wide">وزارة الداخلية</h1>
+                        <span class="text-[11px] font-black px-2 py-0.5 rounded bg-moi-gold/20 text-moi-gold border border-moi-gold/40">vRP</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-moi-gold font-semibold">أكاديمية الشرطة • بوابة القبول والتسجيل</p>
+                </div>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 bg-moi-blue/60 border border-moi-gold/30 px-3 py-1.5 rounded-full text-xs text-slate-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>نظام اختبار الشرطة الموحد</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- الحاوية الرئيسية -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6 my-4">
+        <div class="w-full max-w-4xl">
+
+            <!-- نظام التنبيهات -->
+            <div id="toast-notification" class="fixed bottom-5 left-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-sm">
+                <div class="bg-moi-navy border-r-4 border-moi-gold text-white px-5 py-3.5 rounded-lg shadow-2xl flex items-center gap-3">
+                    <i id="toast-icon" class="fa-solid fa-circle-info text-moi-gold text-lg flex-shrink-0"></i>
+                    <span id="toast-message" class="text-sm font-semibold">رسالة تنبيه</span>
+                </div>
+            </div>
+
+            <!-- ==================== 1. شاشة البداية ==================== -->
+            <section id="start-screen" class="glass-card rounded-2xl p-6 sm:p-10 transition-all duration-500">
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-moi-blue/80 border border-moi-gold/40 mb-4 shadow-inner">
+                        <i class="fa-solid fa-user-shield text-4xl text-moi-gold"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">اختبار القبول المبدئي لقطاع الشرطة وفروعها</h2>
+                    <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
+                        مرحباً بك في بوابة التقديم الإلكترونية لوزارة الداخلية. عبّئ بياناتك واختر مسار الاختبار للبدء.
+                    </p>
+                </div>
+
+                <!-- التعليمات -->
+                <div class="bg-moi-dark/70 border border-slate-700/80 rounded-xl p-5 mb-8">
+                    <h3 class="text-moi-gold font-bold text-base mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>تعليمات وضوابط الاختبار:</span>
+                    </h3>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-300">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-check text-moi-gold mt-1"></i>
+                            <span>ينقسم الاختبار إلى <strong class="text-white">قسمين (22 سؤالاً)</strong>: القسم الأول (12 سؤالاً في قوانين الرول بلاي والانضباط العسكري vRP) ثم القسم الثاني (10 أسئلة في بروتوكولات الراديو).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-clock text-moi-gold mt-1"></i>
+                            <span>المدة الزمنية الإجمالية للاختبار هي <strong class="text-white">20 دقيقة</strong> مع مؤقت ذكي وتنبيه آخر دقيقة.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-award text-moi-gold mt-1"></i>
+                            <span>درجة النجاح المطلوبة هي <strong class="text-emerald-400">75% فأكثر</strong> (17 إجابة صحيحة من 22).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-keyboard text-moi-gold mt-1"></i>
+                            <span>يدعم الاختصار السريع: أزرار <strong class="text-white">1 - 4</strong> للاختيار و <strong class="text-white">Enter</strong> للتنقل.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- نموذج المتقدم -->
+                <form id="applicant-form" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="discord-user" class="block text-sm font-bold text-slate-200 mb-2">
+                                <i class="fa-brands fa-discord text-moi-gold ml-1"></i>
+                                يوزر الديسكورد <span class="text-red-400">*</span>
+                            </label>
+                            <input type="text" id="discord-user" required placeholder="مثال: @sattam"
+                                class="w-full bg-moi-dark/90 border border-slate-600 focus:border-moi-gold rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-moi-gold/30 transition">
+                        </div>
+
+                        <div>
+                            <label for="game-id" class="block text-sm font-bold text-slate-200 mb-2">
+                                <i class="fa-solid fa-hashtag text-moi-gold ml-1"></i>
+                                الآيدي باللعبة <span class="text-red-400">*</span>
+                            </label>
+                            <input type="text" id="game-id" required placeholder="مثال: 1045"
+                                class="w-full bg-moi-dark/90 border border-slate-600 focus:border-moi-gold rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-moi-gold/30 transition">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 bg-moi-dark/50 border border-slate-800 p-4 rounded-xl">
+                        <div>
+                            <label for="track-select" class="block text-xs font-bold text-moi-gold mb-1.5">
+                                <i class="fa-solid fa-compass ml-1"></i>
+                                المسار / التخصص المطلوب
+                            </label>
+                            <select id="track-select"
+                                class="w-full bg-moi-dark border border-slate-700 focus:border-moi-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                                <option value="الشرطة">الشرطة</option>
+                                <option value="أمن الدولة">أمن الدولة</option>
+                                <option value="المباحث العامة">المباحث العامة</option>
+                                <option value="القوات الخاصة">القوات الخاصة</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-col justify-center gap-2 pt-1 sm:pt-4">
+                            <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer select-none">
+                                <input type="checkbox" id="shuffle-questions" checked
+                                    class="w-4 h-4 rounded accent-[#d4af37] cursor-pointer">
+                                <span>ترتيب عشوائي للأسئلة والخيارات داخل كل قسم</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-3">
+                        <button type="submit"
+                            class="w-full bg-gradient-to-r from-moi-goldDark via-moi-gold to-moi-goldLight hover:brightness-110 text-moi-dark font-black text-lg py-4 px-6 rounded-xl shadow-lg shadow-moi-gold/20 transition transform active:scale-[0.99] flex items-center justify-center gap-3 cursor-pointer">
+                            <span>بدء الاختبار الرسمي</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ==================== 2. شاشة الاختبار ==================== -->
+            <section id="quiz-screen" class="hidden glass-card rounded-2xl p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-700/80">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span id="section-badge" class="bg-moi-gold/20 border border-moi-gold/50 text-moi-goldLight font-extrabold px-3 py-1.5 rounded-lg text-xs">
+                            القسم الأول: الرول بلاي والانضباط العسكري (vRP)
+                        </span>
+                        <span class="bg-moi-blue border border-moi-gold/40 text-moi-gold font-bold px-3.5 py-1.5 rounded-lg text-sm">
+                            السؤال <span id="current-q-num">1</span> من <span id="total-q-num">22</span>
+                        </span>
+                        <span id="question-category" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">
+                            التصنيف
+                        </span>
+                        <span id="answered-counter" class="text-xs bg-emerald-950/60 text-emerald-300 px-3 py-1.5 rounded-lg border border-emerald-500/30">
+                            تمت إجابة 0 / 22
+                        </span>
+                    </div>
+
+                    <div id="timer-box" class="flex items-center gap-2 bg-moi-dark border border-moi-gold/40 px-4 py-2 rounded-xl shadow-inner">
+                        <i class="fa-regular fa-clock text-moi-gold"></i>
+                        <span id="timer-display" class="font-mono font-bold text-lg text-white tracking-wider">20:00</span>
+                    </div>
+                </div>
+
+                <!-- شريط التنقل السريع بين الأسئلة -->
+                <div id="question-navigator" class="flex flex-wrap gap-1.5 mb-5"></div>
+
+                <!-- شريط التقدم -->
+                <div class="w-full bg-moi-dark rounded-full h-2.5 mb-7 overflow-hidden border border-slate-800">
+                    <div id="progress-bar" class="bg-gradient-to-l from-moi-goldLight to-moi-gold h-full rounded-full transition-all duration-300" style="width: 4.5%"></div>
+                </div>
+
+                <!-- نص السؤال -->
+                <div class="mb-7">
+                    <h3 id="question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
+                        جاري تحميل السؤال...
+                    </h3>
+                </div>
+
+                <!-- الخيارات -->
+                <div id="options-container" class="space-y-3.5 mb-8"></div>
+
+                <!-- أزرار التنقل -->
+                <div class="flex items-center justify-between pt-4 border-t border-slate-700/80 gap-3">
+                    <button id="prev-btn" type="button"
+                        class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <span>السؤال السابق</span>
+                    </button>
+
+                    <button id="next-btn" type="button"
+                        class="px-6 py-2.5 rounded-xl bg-moi-gold hover:bg-moi-goldLight text-moi-dark font-extrabold text-sm transition flex items-center gap-2 shadow-md cursor-pointer">
+                        <span id="next-btn-text">السؤال التالي</span>
+                        <i id="next-btn-icon" class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== 3. شاشة النتيجة والمراجعة ==================== -->
+            <section id="result-screen" class="hidden space-y-6">
+                <div class="glass-card rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
+                    <div id="result-badge-icon" class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl shadow-lg"></div>
+
+                    <h2 id="result-status-title" class="text-2xl sm:text-3xl font-black mb-1"></h2>
+                    <p id="result-subtitle" class="text-slate-300 text-sm mb-6"></p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-4 text-right">
+                        <div class="bg-moi-dark/80 border border-slate-700/80 p-3.5 rounded-xl">
+                            <p class="text-xs text-slate-400 mb-1">يوزر الديسكورد</p>
+                            <p id="res-discord" class="font-bold text-white text-sm truncate">-</p>
+                        </div>
+                        <div class="bg-moi-dark/80 border border-slate-700/80 p-3.5 rounded-xl">
+                            <p class="text-xs text-slate-400 mb-1">الآيدي باللعبة</p>
+                            <p id="res-id" class="font-bold text-moi-gold text-sm truncate">-</p>
+                        </div>
+                        <div class="bg-moi-dark/80 border border-slate-700/80 p-3.5 rounded-xl">
+                            <p class="text-xs text-slate-400 mb-1">المسار</p>
+                            <p id="res-track" class="font-bold text-slate-200 text-xs truncate">-</p>
+                        </div>
+                        <div class="bg-moi-dark/80 border border-slate-700/80 p-3.5 rounded-xl">
+                            <p class="text-xs text-slate-400 mb-1">الدرجة الإجمالية</p>
+                            <p id="res-score" class="font-black text-white text-lg">0 / 22</p>
+                        </div>
+                        <div class="bg-moi-dark/80 border border-slate-700/80 p-3.5 rounded-xl col-span-2 sm:col-span-1">
+                            <p class="text-xs text-slate-400 mb-1">النسبة / الوقت</p>
+                            <p id="res-percentage" class="font-black text-lg">0%</p>
+                            <p id="res-time-taken" class="text-[11px] text-slate-400"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-right">
+                        <div class="bg-moi-dark/60 border border-moi-gold/30 p-3 rounded-xl flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">القسم الأول (الرول بلاي والانضباط العسكري):</span>
+                            <span id="res-sec1-score" class="font-black text-moi-gold text-sm">0 / 12</span>
+                        </div>
+                        <div class="bg-moi-dark/60 border border-moi-gold/30 p-3 rounded-xl flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">القسم الثاني (بروتوكولات الراديو المعتمدة):</span>
+                            <span id="res-sec2-score" class="font-black text-moi-gold text-sm">0 / 10</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                        <button id="copy-discord-btn" type="button"
+                            class="w-full sm:w-auto flex-1 bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transition flex items-center justify-center gap-2.5 cursor-pointer">
+                            <i class="fa-brands fa-discord text-xl"></i>
+                            <span>نسخ التقرير للديسكورد</span>
+                        </button>
+
+                        <button id="download-report-btn" type="button"
+                            class="w-full sm:w-auto bg-moi-blue hover:bg-blue-900 border border-moi-gold/40 text-moi-gold font-bold py-3.5 px-5 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-file-arrow-down"></i>
+                            <span>حفظ التقرير (.TXT)</span>
+                        </button>
+
+                        <button id="restart-btn" type="button"
+                            class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold py-3.5 px-5 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>إعادة الاختبار</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- المراجعة التفصيلية -->
+                <div class="glass-card rounded-2xl p-6 sm:p-8">
+                    <h3 class="text-lg sm:text-xl font-extrabold text-moi-gold mb-5 flex items-center gap-2 border-b border-slate-700/80 pb-3">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        <span>المراجعة التفصيلية لإجاباتك</span>
+                    </h3>
+                    <div id="review-container" class="space-y-4"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- التذييل -->
+    <footer class="border-t border-slate-800/80 bg-moi-dark/90 py-4 text-center text-xs text-slate-400">
+        <p>© 2026 قيادة قوات الأمن الداخلي - وزارة الداخلية</p>
+    </footer>
+
+    <script>
+        const section1Bank = [
+            {
+                id: 1,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "مصطلح VDM",
+                question: "شنو يعني VDM في الرول بلاي؟",
+                options: [
+                    "صدم شخص أو مركبة عمداً أو بدون مبرر رول بلاي صحيح لإيذائه أو إسقاطه.",
+                    "استخدام معلومات من خارج اللعبة لصالح شخصيتك داخل السيرفر.",
+                    "تقدير الخطر على حياة الشخصية عند التهديد المباشر بالسلاح.",
+                    "إلغاء آخر بلاغ أرسلته في الراديو."
+                ],
+                correctIndex: 0,
+                vrpNote: "VDM يعني الصدم العشوائي أو المتعمد بالمركبة لإيذاء أو إسقاط لاعب بدون مبرر رول بلاي صحيح."
+            },
+            {
+                id: 2,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "مصطلح RDM",
+                question: "شنو يعني RDM في الرول بلاي؟",
+                options: [
+                    "تغيير اسم الشخصية أو الرتبة العسكرية من قائمة المجموعات.",
+                    "قتل أو إطلاق نار على شخص بدون مبرر رول بلاي كافٍ أو تهديد مباشر أو إنذار.",
+                    "طلب دعم أو غفوة من مركز العمليات في الراديو.",
+                    "تفتيش مركبة بعد إيقافها لسبب مروري واضح."
+                ],
+                correctIndex: 1,
+                vrpNote: "RDM يعني القتل أو إطلاق النار العشوائي بلا مبرر رول بلاي كافٍ أو تهديد مباشر أو إنذار."
+            },
+            {
+                id: 3,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "مصطلح LAR / NLR",
+                question: "شنو يعني LAR (أو NLR) في قوانين الرول بلاي؟",
+                options: [
+                    "الالتزام بقوانين الحياة والواقعية داخل السيناريو (Live At Roleplay) أو نسيان أحداث الموت/الإغماء وعدم العودة للانتقام من نفس الموقف (NLR).",
+                    "إطلاق النار فوراً على أي شخص يرفض التوقف في الشارع.",
+                    "اللعب بشخصية مواطن أثناء تسجيل الدخول العسكري في الخدمة.",
+                    "التفاخر بالرتبة العسكرية أمام المواطنين."
+                ],
+                correctIndex: 0,
+                vrpNote: "في قوانين الرول بلاي يُقصد بـ LAR الالتزام بالواقعية وقوانين الدور داخل السيناريو، وبـ NLR نسيان أحداث الموت/الإغماء وعدم العودة لموقع الاشتباك للانتقام."
+            },
+            {
+                id: 4,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "مفهوم Roleplay",
+                question: "شنو يعني Roleplay (الرول بلاي)؟",
+                options: [
+                    "تقمص شخصية افتراضية والتصرف بواقعية ومنطقية حسب قواعد السيرفر وأحداث القصة داخل اللعبة.",
+                    "اللعب بدون أي قواعد أو مراعاة لخطر السلاح والإصابات.",
+                    "استغلال الثغرات أو المعلومات الخارجية للوصول للخصوم بسرعة.",
+                    "التركيز على جمع المال فقط دون أي تمثيل أدوار."
+                ],
+                correctIndex: 0,
+                vrpNote: "الرول بلاي هو تقمص دور الشخصية والتصرف بواقعية ومنطقية ضمن قوانين السيرفر."
+            },
+            {
+                id: 5,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "الدخول العسكري واللعب مواطن",
+                question: "هل عادي تلعب مواطن وأنت مسجل دخول عسكرية؟",
+                options: [
+                    "إي عادي بأي وقت حتى لو كنت على رأس العمل العسكري.",
+                    "لا، غير مسموح؛ إذا كنت مسجل دخول عسكرية يجب الالتزام بالعمل والانضباط العسكري، وإذا أردت اللعب مواطن تخرج من الخدمة/الدخول العسكري أولاً.",
+                    "نعم إذا كنت داخل المنطقة السكنية فقط.",
+                    "نعم بشرط استخدام مركبة مدنية."
+                ],
+                correctIndex: 1,
+                vrpNote: "الجمع بين تسجيل الدخول العسكري واللعب كمواطن يخل بالانضباط العسكري؛ يجب إنهاء الدخول العسكري أولاً."
+            },
+            {
+                id: 6,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "التفاخر بالرتبة العسكرية",
+                question: "هل مسموح التفاخر بالرتبة العسكرية أو التعالي بها على المواطنين والزملاء؟",
+                options: [
+                    "لا، غير مسموح؛ الرتبة العسكرية تكليف ومسؤولية وانضباط وليست للتفاخر أو التعالي أو استغلال النفوذ.",
+                    "نعم، مسموح التفاخر بها في كل الأوقات.",
+                    "نعم، إذا كانت الرتبة عالية داخل القطاع.",
+                    "نعم، عند التعامل مع المخالفين فقط."
+                ],
+                correctIndex: 0,
+                vrpNote: "الرتبة العسكرية مسؤولية وانضباط وخدمة، وليس مسموحاً التفاخر بها أو استغلالها."
+            },
+            {
+                id: 7,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "مخالفة زميل أو خويك",
+                question: "إذا شفت خويك أو زميلك يسب أو يغلط على واحد، وش التصرف الصحيح؟",
+                options: [
+                    "أحفظ تصويري وأروح أفتح تكت (تذكرة) بالطريقة النظامية.",
+                    "أسكت عن الموضوع وأمشي.",
+                    "أسب معاه وأشارك في الغلط.",
+                    "أطرده من السيرفر بنفسي في الدردشة."
+                ],
+                correctIndex: 0,
+                vrpNote: "الالتزام النظامي يكون بحفظ الدليل/التصوير وفتح تكت رسمي دون مشاركة في المخالفة."
+            },
+            {
+                id: 8,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "تقدير الحياة (FearRP)",
+                question: "صوّب عليك مسلحون أسلحتهم وأنت أعزل في موقف رول بلاي، ما التصرف الصحيح وفق تقدير الحياة (FearRP)؟",
+                options: [
+                    "رفع اليدين والالتزام بالأوامر المنطقية حفاظاً على حياة الشخصية وعدم التصرف بتهور.",
+                    "مهاجمتهم وأنت أعزل دون أي تقدير لخطر السلاح.",
+                    "تجاهل السلاح المصوب عليك والركض ببطء.",
+                    "مواصلة الجدال وكأن لا يوجد تهديد مباشر."
+                ],
+                correctIndex: 0,
+                vrpNote: "تقدير خطر السلاح والتهديد المباشر على حياة الشخصية أساس واقعية الرول بلاي."
+            },
+            {
+                id: 9,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "المعلومات الخارجية (MetaGaming)",
+                question: "عرفت معلومة من بث أو محادثة خارج اللعبة عن مكان مطلوبين، هل يجوز استغلالها داخل الرول بلاي؟",
+                options: [
+                    "لا، لأن استخدام معلومات خارج اللعبة داخل الشخصية يُعد مخالفة ويفسد واقعية الرول بلاي.",
+                    "إي، يجوز التوجه إليهم فوراً والقبض عليهم.",
+                    "إي، يجوز إرسال الموقع لزملائك في الراديو.",
+                    "يجوز إذا كان البلاغ متأخراً."
+                ],
+                correctIndex: 0,
+                vrpNote: "المعلومات الخارجية لا تُستخدم داخل شخصية الرول بلاي إطلاقاً."
+            },
+            {
+                id: 10,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "التفاوض وسلامة الرهائن",
+                question: "في سيناريو فيه رهائن محتجزون، ما هي الأولوية الأساسية قبل أي تحرك هجومي؟",
+                options: [
+                    "تطويق الموقع، فتح باب التفاوض المنظم، وحماية حياة الرهائن كأولوية قصوى.",
+                    "إطلاق النار من الخارج فوراً دون تفاوض.",
+                    "الاقتحام العشوائي دون تقدير لسلامة الرهائن.",
+                    "ترك الموقع بدون إبلاغ أو تنسيق."
+                ],
+                correctIndex: 0,
+                vrpNote: "سلامة الرهائن والتفاوض المنظم مقدمان على أي اندفاع غير مدروس."
+            },
+            {
+                id: 11,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "التفتيش والسبب المبرر",
+                question: "متى يكون تفتيش الشخص أو مركبته صحيحاً في الرول بلاي؟",
+                options: [
+                    "عند وجود اشتباه مبرر أو حالة تلبس أو إجراء نظامي مبني على أحداث الرول بلاي.",
+                    "بشكل عشوائي لكل شخص دون أي سبب أو مبرر.",
+                    "لمجرد الفضول أو الخلاف الشخصي.",
+                    "بعد إنهاء الموقف دون سبب قانوني."
+                ],
+                correctIndex: 0,
+                vrpNote: "التفتيش يحتاج سبباً مبرراً أو حالة تلبس أو إجراءً نظامياً واضحاً."
+            },
+            {
+                id: 12,
+                section: 1,
+                sectionTitle: "القسم الأول: الرول بلاي والانضباط العسكري (vRP)",
+                category: "الانضباط الميداني والتسلسل",
+                question: "إذا اختلف رأيك مع مسؤول الميدان أو ضابط أعلى رتبة أثناء مهمة نشطة، كيف تتصرف؟",
+                options: [
+                    "تنفيذ التوجيهات بانضباط أثناء الميدان، وطرح الملاحظات بعد انتهاء المهمة بأسلوب نظامي.",
+                    "مخالفة الأوامر علناً أمام الناس أثناء البلاغ.",
+                    "الانسحاب من الميدان وترك البلاغ أثناء اشتعاله.",
+                    "الجدال الحاد عبر الراديو أثناء العملية."
+                ],
+                correctIndex: 0,
+                vrpNote: "الالتزام بالتسلسل والانضباط أثناء الميدان يحافظ على تنسيق العمل."
+            }
+        ];
+
+        const section2Bank = [
+            {
+                id: 13,
+                section: 2,
+                sectionTitle: "القسم الثاني: بروتوكولات الراديو المعتمدة",
+                category: "مصطلحات الراديو الأساسية",
+                question: "وفق بروتوكولات الراديو المعتمدة لوزارة الداخلية، ماذا تقول في حال أردت إلغاء بلاغك الأخير، وما هو الرد المعتمد عند استلام أمر أو الإجابة بـ (نعم / لا)؟",
+                options: [
+                    "تقول: (إلغاء آخر البلاغ)، وعند استلام أمر: (علم أو استلمت)، وللإجابة بنعم: (صحيح)، وللإجابة بلا: (غير صحيح).",
+                    "تقول: (كنسل البلاغ)، وعند استلام أمر: (تم يالغالي)، وللإجابة بنعم: (إي)، وللإجابة بلا: (لأ).",
+                    "تقول: (انتهى البلاغ)، وعند استلام أمر: (حاضر)، وللإجابة بنعم: (موافق)، وللإجابة بلا: (مرفوض).",
+                    "تقول: (تراجع عن البلاغ)، وعند استلام أمر: (وصل)، وللإجابة بنعم: (أكيد)، وللإجابة بلا: (مستحيل)."
+                ],
+                correctIndex: 0,
+                vrpNote: "البروتوكول المعتمد: إلغاء البلاغ = (إلغاء آخر البلاغ) | استلام أمر = (علم أو استلمت) | نعم = (صحيح) | لا = (غير صحيح)."
+            },
+            {
+                id: 14,
+                section: 2,
+                sectionTitle: "القسم الثاني: بروتوكولات الراديو المعتمدة",
+                category: "بروتوكول المطاردة",
+                question: "في حال كنت في مطاردة مركبة (مثال: وانيت أحمر بالقرب من الملكية، هوية الراكب 32، عدد الراكبين 3)، ما هي صيغة البلاغ المعتمدة في الراديو؟",
+                options: [
+                    "إلى مركز العمليات (مع ذكر اليونت) جاري مطاردة السيارة، ذكر النوع: (وانيت)، اللون: (أحمر)، المكان: (بالقرب من الملكية)، رقم اللوحة إذا أمكن: (32 هوية الراكب)، عدد الراكبين: (3).",
+                    "يا شباب الحقوني أطارد وانيت أحمر عند الملكية وفيه 3 أشخاص.",
+                    "إلى الجميع يوجد هارب بسيارة حمراء أحتاج مساعدة سريعة بدون ذكر اليونت.",
+                    "مركز العمليات جاري مطاردة مركبة فقط دون ذكر اللون أو المكان أو عدد الراكبين."
+                ],
+                correctIndex: 0,
+                vrpNote: "بلاغ المطاردة يتطلب ذكر: اليونت + النوع + اللون + المكان + رقم اللوحة/هوية الراكب إذا أمكن + عدد الراكبين."
+            },
+            {
+                id: 15,
+                section: 2,
+                sectionTitle: "القسم الثاني: بروتوكولات الراديو المعتمدة",
+                category: "بروتوكول الاستيقاف المروري",
+                question: "عند قيامك باستيقاف مروري (مثال: جيب أسود على الشاطئ، هوية الراكب 85، عدد الراكبين 6)، ما هي العناصر الإلزامية في بلاغ الراديو؟",
+                options: [
+                    "إلى مركز العمليات (مع ذكر اليونت) جاري استيقاف مركبة، مع ذكر: (السبب)، النوع: (جيب)، اللون: (أسود)، المكان: (على الشاطئ)، رقم اللوحة إذا أمكن: (85 هوية الراكب)، عدد الراكبين: (6).",
+                    "إلى مركز العمليات جاري إيقاف جيب على الشاطئ فقط دون ذكر السبب أو عدد الراكبين.",
+                    "إلى جميع الوحدات تم حجز مركبة سوداء في المركز.",
+                    "لا يلزم التبليغ في الراديو عند الاستيقاف المروري."
+                ],
+                correctIndex: 0,
+                vrpNote: "في الاستيقاف المروري يجب ذكر السبب مع اليونت ونوع المركبة ولونها والمكان ورقم اللوحة/هوية الراكب وعدد الراكبين."
+            },
+            {
+                id: 16,
+                section: 2,
+                sectionTitle: "القسم الثاني: بروتوكولات الراديو المعتمدة",
+                category: "بروتوكول حالات الخطف",
+                question: "في حال حدوث حالة خطف أمامك في الصحراء، ما هو البلاغ الصحيح المعتمد لمركز العمليات؟",
+                options: [
+                    "إلى مركز العمليات (مع ذكر اليونت) يوجد أمامي حالة خطف، المكان: (في الصحراء)، مع ذكر: (عدد المخطوفين) وذكر: (عدد الخاطفين).",
+                    "إلى مركز العمليات يوجد سرقة مركبة في الصحراء.",
+                    "إلى مركز العمليات يوجد خطف في الصحراء دون ذكر عدد المخطوفين أو الخاطفين.",
+                    "إلى مركز العمليات يوجد تجمع عصابات في الصحراء."
+                ],
+                correctIndex: 0,
+                vrpNote: "بلاغ الخطف يشترط ذكر اليونت والمكان وعدد المخطوفين وعدد الخاطفين بدقة."
+            },
+            {
+                id: 17,
+                section: 2,
+                sectionTitle: "القسم الثاني: بروتوكولات الراديو المعتمدة",
+                category: "بروتوكول سرقة منزل أو بقالة",
+                question: "عند مشاهدة سرقة منزل أو سرقة بقالة أمامك في المربع السكني، كيف تبلغ مركز العمليات وفق البروتوكول؟",
+                options: [
+                    "إلى مركز العمليات (مع ذكر اليونت) يوجد أمامي حالة سرقة منزل / بقالة، المكان: (المربع السكني)، مع ذكر: (عدد المجرمين / الحرامية) وذكر: (عدد الرهائن / المخطوفين إن وجد).",
+                    "إلى مركز العمليات يوجد إطلاق نار في المربع السكني.",
+                    "إلى مركز العمليات تم القبض على اللصوص في المربع السكني.",
+                    "الاكتفاء بالنداء العام: يوجد سرقة قريبة مني تعالوا بسرعة."
+                ],
+                correctIndex: 0,
+                vrpNote: "سواء سرقة منزل أو بقالة: يُذكر اليونت + نوع السرقة + المكان (المربع السكني) + عدد المجرمين + عدد الرهائن/المخطوفين إن وجد."
+            },
+            {
+                id: 18,
+                section: 2,
+                sectionTitle: "القسم الثاني: بروتوكولات الراديو المعتمدة",
+                category: "بروتوكول سرقة محل المجوهرات والبنك المركزي",
+                question: "ما هي البيانات الأساسية التي يجب ذكرها لمركز العمليات عند حدوث سرقة محل مجوهرات أو سرقة البنك المركزي أمامك؟",
+                options: [
+                    "إلى مركز العمليات (مع ذكر اليونت) يوجد أمامي حالة سرقة محل مجوهرات / للبنك المركزي، مع ذكر: (عدد الأشرار / اللصوص) وذكر: (عدد المساكين / الأبرياء إن وجد).",
+                    "إلى مركز العمليات يوجد استيقاف مروري أمام البنك المركزي.",
+                    "إلى مركز العمليات أحتاج غفوة لمدة 15 دقيقة أمام محل المجوهرات.",
+                    "إلى مركز العمليات إلغاء آخر البلاغ فوراً."
+                ],
+                correctIndex: 0,
+                vrpNote: "في سرقة محل المجوهرات والبنك المركزي يُبلغ مركز العمليات باليونت وعدد اللصوص/الأشرار وعدد الرهائن/الأبرياء إن وجد."
+            },
+            {
+                id: 19,
+                section: 2,
+                sectionTitle: "القسم الثاني: بروتوكولات الراديو المعتمدة",
+                category: "بروتوكول تجمع العصابات",
+                question: "رأيت أمامك تجمع عصابات في المربع السكني، ما هي الصيغة المعتمدة للإبلاغ في الراديو؟",
+                options: [
+                    "إلى مركز العمليات (مع ذكر اليونت) يوجد أمامي تجمع عصابات، المكان: (المربع السكني)، مع ذكر: (عدد أفراد العصابات) وذكر: (إن كان بحوزتهم أسلحة).",
+                    "إلى مركز العمليات يوجد ازدحام مروري في المربع السكني.",
+                    "إلى مركز العمليات يوجد تجمع أشخاص فقط دون ذكر العدد أو وجود أسلحة.",
+                    "الدخول وسط التجمع بمفردك دون التبليغ في الراديو."
+                ],
+                correctIndex: 0,
+                vrpNote: "بلاغ تجمع العصابات يتطلب: اليونت + المكان + عدد أفراد العصابات + تحديد ما إذا كان بحوزتهم أسلحة."
+            },
+            {
+                id: 20,
+                section: 2,
+                sectionTitle: "القسم الثاني: بروتوكولات الراديو المعتمدة",
+                category: "بروتوكول سرقة سيارة",
+                question: "حدثت أمامك حالة سرقة سيارة (مثال: جمني أخضر في منطقة جابر الأحمد، هوية الراكب 3، عدد الراكبين 1). ما هي صيغة البلاغ الصحيحة؟",
+                options: [
+                    "إلى مركز العمليات (مع ذكر اليونت) يوجد أمامي حالة سرقة سيارة، ذكر النوع: (جمني)، اللون: (أخضر)، المكان: (في منطقة جابر الأحمد)، رقم اللوحة إذا أمكن: (3 هوية الراكب)، عدد الراكبين: (1).",
+                    "إلى مركز العمليات يوجد حالة خطف في منطقة جابر الأحمد.",
+                    "إلى مركز العمليات جاري استيقاف مركبة خضراء في الجهراء.",
+                    "إلى مركز العمليات يوجد سرقة سيارة بدون ذكر النوع أو اللون أو المكان."
+                ],
+                correctIndex: 0,
+                vrpNote: "في بلاغ سرقة السيارة يُذكر: اليونت + النوع + اللون + المكان + رقم اللوحة/هوية الراكب إذا أمكن + عدد الراكبين."
+            },
+            {
+                id: 21,
+                section: 2,
+                sectionTitle: "القسم الثاني: بروتوكولات الراديو المعتمدة",
+                category: "بروتوكول تبادل إطلاق النار",
+                question: "في حال حدث أمامك تبادل إطلاق نار (مثال: في منطقة الجهراء، عدد المجرمين 15، نوع السلاح رشاش)، ما هو الإجراء وصيغة البلاغ المعتمدة؟",
+                options: [
+                    "بعد أخذ الحيطة والحذر تبلغ في الراديو: إلى مركز العمليات (مع ذكر اليونت) يوجد أمامي تبادل إطلاق نار، المكان: (في منطقة الجهراء)، عدد المجرمين: (15)، ذكر نوع السلاح: (رشاش).",
+                    "الوقوف في منتصف الشارع تحت الرصاص والتبليغ دون أخذ الحيطة والحذر.",
+                    "التبليغ بوجود تبادل إطلاق نار دون ذكر المكان أو عدد المجرمين أو نوع السلاح.",
+                    "الرد في الراديو بعبارة: (علم أو استلمت) فقط."
+                ],
+                correctIndex: 0,
+                vrpNote: "أولاً: أخذ الحيطة والحذر، ثم التبليغ باليونت + المكان + عدد المجرمين + نوع السلاح."
+            },
+            {
+                id: 22,
+                section: 2,
+                sectionTitle: "القسم الثاني: بروتوكولات الراديو المعتمدة",
+                category: "طلب الدعم وطلب الغفوة (الراحة)",
+                question: "ما هي الصيغة المعتمدة عند طلب الدعم بسبب تعطل المركبة، وما هي الصيغة والمدة القصوى المعتمدة عند طلب أخذ راحة أو غفوة؟",
+                options: [
+                    "للدعم: إلى مركز العمليات (مع ذكر اليونت) أحتاج إلى دعم + السبب + المكان | للغفوة: إلى مركز العمليات (مع ذكر اليونت) أحتاج إلى غفوة + السبب + المدة (15 دقيقة كحد أقصى).",
+                    "للدعم: تعالوا بسرعة عند الملكية | للغفوة: بروح أنام ساعة وراجع.",
+                    "للدعم: إلغاء آخر البلاغ | للغفوة: أحتاج راحة لمدة 45 دقيقة.",
+                    "يُسمح بأخذ غفوة مفتوحة بدون إبلاغ مركز العمليات."
+                ],
+                correctIndex: 0,
+                vrpNote: "طلب الدعم يتطلب (اليونت + السبب + المكان)، وطلب الغفوة يتطلب (اليونت + السبب + المدة بحد أقصى 15 دقيقة)."
+            }
+        ];
+
+        let activeQuestions = [];
+        let discordUser = "";
+        let gameId = "";
+        let applicantTrack = "";
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let timerInterval = null;
+        const totalTimeSeconds = 20 * 60;
+        let timeLeftSeconds = totalTimeSeconds;
+        let generatedDiscordReport = "";
+        let generatedPlainReport = "";
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const applicantForm = document.getElementById('applicant-form');
+        const discordUserInput = document.getElementById('discord-user');
+        const gameIdInput = document.getElementById('game-id');
+        const trackSelect = document.getElementById('track-select');
+        const shuffleCheckbox = document.getElementById('shuffle-questions');
+
+        const sectionBadgeEl = document.getElementById('section-badge');
+        const currentQNumEl = document.getElementById('current-q-num');
+        const totalQNumEl = document.getElementById('total-q-num');
+        const answeredCounterEl = document.getElementById('answered-counter');
+        const questionCategoryEl = document.getElementById('question-category');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionNavigator = document.getElementById('question-navigator');
+        const progressBar = document.getElementById('progress-bar');
+
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextBtnText = document.getElementById('next-btn-text');
+        const nextBtnIcon = document.getElementById('next-btn-icon');
+
+        const timerDisplay = document.getElementById('timer-display');
+        const timerBox = document.getElementById('timer-box');
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = message;
+
+            if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-exclamation text-red-400 text-lg';
+            } else if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-moi-gold text-lg';
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(window.__toastTimeout);
+            window.__toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function prepareSectionQuestions(bank, shouldShuffle) {
+            const list = shouldShuffle ? shuffleArray(bank) : [...bank];
+            return list.map(q => {
+                const indexedOptions = q.options.map((text, origIdx) => ({
+                    text,
+                    isCorrect: origIdx === q.correctIndex
+                }));
+                const finalOptions = shouldShuffle ? shuffleArray(indexedOptions) : indexedOptions;
+                const newCorrectIndex = finalOptions.findIndex(item => item.isCorrect);
+                return {
+                    ...q,
+                    options: finalOptions.map(item => item.text),
+                    correctIndex: newCorrectIndex
+                };
+            });
+        }
+
+        function prepareAllQuestions(shouldShuffle) {
+            const sec1 = prepareSectionQuestions(section1Bank, shouldShuffle);
+            const sec2 = prepareSectionQuestions(section2Bank, shouldShuffle);
+            return [...sec1, ...sec2];
+        }
+
+        applicantForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            discordUser = discordUserInput.value.trim();
+            gameId = gameIdInput.value.trim();
+            applicantTrack = trackSelect.value;
+
+            if (!discordUser || !gameId) {
+                showToast("يرجى إدخال يوزر الديسكورد والآيدي باللعبة قبل البدء.", "error");
+                return;
+            }
+
+            activeQuestions = prepareAllQuestions(shuffleCheckbox.checked);
+            startQuiz();
+        });
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(activeQuestions.length).fill(null);
+            timeLeftSeconds = totalTimeSeconds;
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            totalQNumEl.textContent = activeQuestions.length;
+            renderQuestion();
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+                timeLeftSeconds--;
+                updateTimerUI();
+
+                if (timeLeftSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    showToast("انتهى الوقت المخصص للاختبار! تم تسليم إجاباتك تلقائياً.", "error");
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const minutes = Math.floor(timeLeftSeconds / 60);
+            const seconds = timeLeftSeconds % 60;
+            timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            if (timeLeftSeconds <= 60) {
+                timerBox.classList.add('border-red-500', 'bg-red-950/50');
+                timerDisplay.classList.add('text-red-400', 'animate-pulse');
+            } else {
+                timerBox.classList.remove('border-red-500', 'bg-red-950/50');
+                timerDisplay.classList.remove('text-red-400', 'animate-pulse');
+            }
+        }
+
+        function updateAnsweredCounter() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            answeredCounterEl.textContent = `تمت إجابة ${answeredCount} / ${activeQuestions.length}`;
+        }
+
+        function renderNavigator() {
+            questionNavigator.innerHTML = '';
+            activeQuestions.forEach((qItem, idx) => {
+                if (idx === 12) {
+                    const divider = document.createElement('span');
+                    divider.className = 'inline-flex items-center px-2 text-[11px] font-bold text-moi-gold border-r border-slate-700 mr-1';
+                    divider.textContent = 'قسم البروتوكولات:';
+                    questionNavigator.appendChild(divider);
+                }
+
+                const isCurrent = idx === currentQuestionIndex;
+                const isAnswered = userAnswers[idx] !== null;
+
+                const navBtn = document.createElement('button');
+                navBtn.type = 'button';
+                navBtn.textContent = idx + 1;
+                navBtn.title = `${qItem.sectionTitle} - سؤال ${idx + 1}`;
+                navBtn.className = `w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                    isCurrent
+                        ? 'bg-moi-gold text-moi-dark border-moi-gold scale-105'
+                        : isAnswered
+                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
+                            : 'bg-moi-dark text-slate-400 border-slate-700 hover:border-moi-gold/60'
+                }`;
+                navBtn.addEventListener('click', () => {
+                    currentQuestionIndex = idx;
+                    renderQuestion();
+                });
+                questionNavigator.appendChild(navBtn);
+            });
+        }
+
+        function renderQuestion() {
+            const q = activeQuestions[currentQuestionIndex];
+
+            sectionBadgeEl.textContent = q.sectionTitle;
+            if (q.section === 2) {
+                sectionBadgeEl.className = "bg-blue-500/20 border border-blue-400/50 text-blue-300 font-extrabold px-3 py-1.5 rounded-lg text-xs";
+            } else {
+                sectionBadgeEl.className = "bg-moi-gold/20 border border-moi-gold/50 text-moi-goldLight font-extrabold px-3 py-1.5 rounded-lg text-xs";
+            }
+
+            currentQNumEl.textContent = currentQuestionIndex + 1;
+            questionCategoryEl.textContent = q.category;
+            questionTextEl.textContent = q.question;
+            updateAnsweredCounter();
+            renderNavigator();
+
+            const progressPercent = ((currentQuestionIndex + 1) / activeQuestions.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            optionsContainer.innerHTML = '';
+            const arabicLetters = ['أ', 'ب', 'ج', 'د'];
+
+            q.options.forEach((optionText, index) => {
+                const isSelected = userAnswers[currentQuestionIndex] === index;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `option-btn w-full text-right p-4 rounded-xl border bg-moi-dark/80 flex items-center gap-3.5 cursor-pointer ${
+                    isSelected ? 'option-selected border-moi-gold' : 'border-slate-700/90 text-slate-200'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm flex-shrink-0 ${
+                        isSelected ? 'bg-moi-gold text-moi-dark' : 'bg-slate-800 text-moi-gold border border-slate-600'
+                    }">
+                        ${arabicLetters[index]}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium leading-snug flex-grow">${optionText}</span>
+                    <span class="text-[11px] text-slate-500 hidden sm:inline">[${index + 1}]</span>
+                `;
+
+                btn.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(btn);
+            });
+
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+            if (currentQuestionIndex === 11) {
+                nextBtnText.textContent = "الانتقال إلى القسم الثاني (البروتوكولات)";
+                nextBtnIcon.className = "fa-solid fa-arrow-left";
+                nextBtn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+                nextBtn.classList.add('bg-moi-gold', 'hover:bg-moi-goldLight');
+            } else if (currentQuestionIndex === activeQuestions.length - 1) {
+                nextBtnText.textContent = "إنهاء وتسليم الاختبار";
+                nextBtnIcon.className = "fa-solid fa-check-double";
+                nextBtn.classList.remove('bg-moi-gold', 'hover:bg-moi-goldLight');
+                nextBtn.classList.add('bg-emerald-500', 'hover:bg-emerald-400');
+            } else {
+                nextBtnText.textContent = "السؤال التالي";
+                nextBtnIcon.className = "fa-solid fa-arrow-left";
+                nextBtn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+                nextBtn.classList.add('bg-moi-gold', 'hover:bg-moi-goldLight');
+            }
+        }
+
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestionIndex] = optionIndex;
+            renderQuestion();
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (userAnswers[currentQuestionIndex] === null) {
+                showToast("يرجى اختيار إجابة قبل الانتقال!", "error");
+                return;
+            }
+
+            if (currentQuestionIndex === 11) {
+                showToast("انتقلت الآن إلى القسم الثاني: بروتوكولات الراديو المعتمدة.", "info");
+            }
+
+            if (currentQuestionIndex < activeQuestions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                const unanswered = userAnswers.findIndex(a => a === null);
+                if (unanswered !== -1) {
+                    currentQuestionIndex = unanswered;
+                    renderQuestion();
+                    showToast(`يوجد سؤال لم يتم الإجابة عليه (رقم ${unanswered + 1}).`, "error");
+                    return;
+                }
+                finishQuiz();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (quizScreen.classList.contains('hidden')) return;
+            if (['1', '2', '3', '4'].includes(e.key)) {
+                const idx = parseInt(e.key, 10) - 1;
+                if (activeQuestions[currentQuestionIndex] && idx < activeQuestions[currentQuestionIndex].options.length) {
+                    selectOption(idx);
+                }
+            } else if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') {
+                e.preventDefault();
+                nextBtn.click();
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!quizScreen.classList.contains('hidden') && document.hidden) {
+                showToast("تنبيه: يُرجى البقاء في صفحة الاختبار حتى التسليم.", "error");
+            }
+        });
+
+        function formatDuration(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins} د و ${secs} ث`;
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            let sec1Score = 0;
+            let sec2Score = 0;
+            activeQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correctIndex) {
+                    if (q.section === 1) sec1Score++;
+                    else sec2Score++;
+                }
+            });
+
+            const score = sec1Score + sec2Score;
+            const total = activeQuestions.length;
+            const percentage = Math.round((score / total) * 100);
+            const isPassed = percentage >= 75;
+            const elapsedSeconds = Math.max(1, totalTimeSeconds - timeLeftSeconds);
+            const timeTakenStr = formatDuration(elapsedSeconds);
+
+            document.getElementById('res-discord').textContent = discordUser;
+            document.getElementById('res-id').textContent = gameId;
+            document.getElementById('res-track').textContent = applicantTrack;
+            document.getElementById('res-score').textContent = `${score} / ${total}`;
+            document.getElementById('res-sec1-score').textContent = `${sec1Score} / ${section1Bank.length}`;
+            document.getElementById('res-sec2-score').textContent = `${sec2Score} / ${section2Bank.length}`;
+            document.getElementById('res-time-taken').textContent = `الوقت: ${timeTakenStr}`;
+
+            const percentageEl = document.getElementById('res-percentage');
+            percentageEl.textContent = `${percentage}%`;
+
+            const badgeIcon = document.getElementById('result-badge-icon');
+            const statusTitle = document.getElementById('result-status-title');
+            const subtitle = document.getElementById('result-subtitle');
+
+            if (isPassed) {
+                badgeIcon.className = "w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl shadow-lg bg-emerald-500/20 border-2 border-emerald-400 text-emerald-400";
+                badgeIcon.innerHTML = '<i class="fa-solid fa-shield-check"></i>';
+                statusTitle.textContent = "ناجح - مقبول مبدئياً في وزارة الداخلية";
+                statusTitle.className = "text-2xl sm:text-3xl font-black mb-1 text-emerald-400";
+                subtitle.textContent = "تهانينا! لقد اجتزت الاختبار بقسميه بنجاح. انسخ التقرير وأرسله في روم نتائج القبول بالديسكورد.";
+                percentageEl.className = "font-black text-lg text-emerald-400";
+            } else {
+                badgeIcon.className = "w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl shadow-lg bg-red-500/20 border-2 border-red-400 text-red-400";
+                badgeIcon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                statusTitle.textContent = "راسب - لم يتم اجتياز الاختبار";
+                statusTitle.className = "text-2xl sm:text-3xl font-black mb-1 text-red-400";
+                subtitle.textContent = "نعتذر، لم تحقق نسبة النجاح المطلوبة (75%). راجع إجاباتك وبروتوكولات الراديو أدناه ثم أعد المحاولة.";
+                percentageEl.className = "font-black text-lg text-red-400";
+            }
+
+            const statusEmoji = isPassed ? "✅ مقبول مبدئياً (ناجح)" : "❌ مرفوض (راسب)";
+            generatedDiscordReport =
+`\`\`\`markdown
+# 📋 نتيجة اختبار القبول - وزارة الداخلية (FiveM vRP)
+--------------------------------------------------
+💬 يوزر الديسكورد: ${discordUser}
+🆔 الآيدي باللعبة: ${gameId}
+🎯 المسار المطلوب: ${applicantTrack}
+📘 القسم الأول (الرول بلاي والانضباط): ${sec1Score} من ${section1Bank.length}
+📻 القسم الثاني (بروتوكولات الراديو): ${sec2Score} من ${section2Bank.length}
+📊 الدرجة الإجمالية: ${score} من ${total} (${percentage}%)
+⏱️ الوقت المستغرق: ${timeTakenStr}
+📌 حالة القبول: ${statusEmoji}
+--------------------------------------------------
+\`\`\``;
+
+            generatedPlainReport =
+`وزارة الداخلية - بوابة القبول والتسجيل
+=========================================================
+يوزر الديسكورد: ${discordUser}
+الآيدي باللعبة: ${gameId}
+المسار المطلوب: ${applicantTrack}
+القسم الأول (الرول بلاي والانضباط): ${sec1Score} / ${section1Bank.length}
+القسم الثاني (بروتوكولات الراديو): ${sec2Score} / ${section2Bank.length}
+الدرجة الإجمالية: ${score} / ${total} (${percentage}%)
+الوقت المستغرق: ${timeTakenStr}
+الحالة: ${isPassed ? 'ناجح - مقبول مبدئياً' : 'راسب'}
+=========================================================
+`;
+
+            renderDetailedReview();
+        }
+
+        function renderDetailedReview() {
+            const reviewContainer = document.getElementById('review-container');
+            reviewContainer.innerHTML = '';
+
+            activeQuestions.forEach((q, idx) => {
+                if (idx === 0 || idx === section1Bank.length) {
+                    const secHeader = document.createElement('div');
+                    secHeader.className = 'pt-2 pb-1 text-sm font-extrabold text-moi-gold flex items-center gap-2';
+                    secHeader.innerHTML = `<i class="fa-solid fa-layer-group"></i><span>${q.sectionTitle}</span>`;
+                    reviewContainer.appendChild(secHeader);
+                }
+
+                const userAnsIdx = userAnswers[idx];
+                const isCorrect = userAnsIdx === q.correctIndex;
+                const userAnsText = userAnsIdx !== null ? q.options[userAnsIdx] : "لم يتم الإجابة (انتهى الوقت)";
+                const correctAnsText = q.options[q.correctIndex];
+
+                const card = document.createElement('div');
+                card.className = `p-4 sm:p-5 rounded-xl border ${
+                    isCorrect
+                        ? 'bg-emerald-950/20 border-emerald-500/40'
+                        : 'bg-red-950/20 border-red-500/40'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <h4 class="font-bold text-white text-sm sm:text-base leading-relaxed">
+                            <span class="text-moi-gold ml-1">س${idx + 1}:</span> ${q.question}
+                        </h4>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold flex-shrink-0 ${
+                            isCorrect ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
+                        }">
+                            ${isCorrect ? 'صحيحة ✓' : 'خاطئة ✗'}
+                        </span>
+                    </div>
+
+                    <div class="space-y-2 text-xs sm:text-sm">
+                        <div class="p-2.5 rounded-lg ${isCorrect ? 'bg-emerald-900/30 text-emerald-300 border border-emerald-500/30' : 'bg-red-900/30 text-red-300 border border-red-500/30'}">
+                            <span class="font-bold ml-1">إجابتك:</span> ${userAnsText}
+                        </div>
+                        ${!isCorrect ? `
+                            <div class="p-2.5 rounded-lg bg-emerald-900/30 text-emerald-300 border border-emerald-500/30">
+                                <span class="font-bold ml-1">الإجابة الصحيحة:</span> ${correctAnsText}
+                            </div>
+                        ` : ''}
+                        <div class="p-2.5 rounded-lg bg-moi-dark/70 text-slate-300 border border-slate-700/70 text-xs">
+                            <i class="fa-solid fa-circle-info text-moi-gold ml-1"></i>
+                            <strong class="text-moi-gold">مرجع البروتوكول:</strong> ${q.vrpNote}
+                        </div>
+                    </div>
+                `;
+
+                reviewContainer.appendChild(card);
+            });
+        }
+
+        document.getElementById('copy-discord-btn').addEventListener('click', () => {
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = generatedDiscordReport;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("تم نسخ التقرير للديسكورد بنجاح!", "success");
+                } else {
+                    showToast("تعذر النسخ التلقائي، يرجى المحاولة مرة أخرى.", "error");
+                }
+            } catch (err) {
+                showToast("حدث خطأ أثناء النسخ.", "error");
+            }
+
+            document.body.removeChild(tempTextArea);
+        });
+
+        document.getElementById('download-report-btn').addEventListener('click', () => {
+            const blob = new Blob([generatedPlainReport], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeName = (gameId || discordUser || 'applicant').replace(/[^a-zA-Z0-9؀-ۿ_-]/g, '_');
+            a.href = url;
+            a.download = `MOI-${safeName}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("تم تحميل ملف التقرير (.TXT) بنجاح.", "success");
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
